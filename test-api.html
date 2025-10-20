@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test API E-Wallet</title>
+    <style>
+      body {
+        font-family: "Courier New", monospace;
+        padding: 20px;
+        background: #1e1e1e;
+        color: #d4d4d4;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      h1 {
+        color: #4ec9b0;
+      }
+      .test-section {
+        background: #252526;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 5px;
+        border-left: 3px solid #007acc;
+      }
+      button {
+        background: #007acc;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:hover {
+        background: #005a9e;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #1e1e1e;
+        border-radius: 3px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+      .success {
+        border-left: 3px solid #4ec9b0;
+      }
+      .error {
+        border-left: 3px solid #f48771;
+      }
+      .loading {
+        border-left: 3px solid #dcdcaa;
+      }
+      input,
+      select {
+        padding: 8px;
+        margin: 5px 0;
+        width: 100%;
+        max-width: 300px;
+        background: #3c3c3c;
+        border: 1px solid #555;
+        color: #d4d4d4;
+        border-radius: 3px;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        color: #9cdcfe;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Test API E-Wallet</h1>
+      <p>Tool ini untuk menguji koneksi dan respons dari API</p>
+
+      <div class="test-section">
+        <h3>📋 Test Manual</h3>
+
+        <label>E-Wallet:</label>
+        <select id="testEwallet">
+          <option value="OVO">OVO</option>
+          <option value="GOPAY">GOPAY</option>
+          <option value="DANA">DANA</option>
+          <option value="SHOPEEPAY">SHOPEEPAY</option>
+          <option value="LINKAJA">LINKAJA</option>
+        </select>
+
+        <label>User ID:</label>
+        <input
+          type="text"
+          id="testUserId"
+          value="08985242120"
+          placeholder="08985242120"
+        />
+
+        <label>Zone ID (opsional):</label>
+        <input
+          type="text"
+          id="testZoneId"
+          value=""
+          placeholder="Kosongkan jika tidak ada"
+        />
+
+        <br /><br />
+        <button onclick="testAPI()">🚀 Test API</button>
+        <button onclick="testCORS()">🌐 Test CORS</button>
+        <button onclick="clearResult()">🗑️ Clear</button>
+
+        <div id="result"></div>
+      </div>
+
+      <div class="test-section">
+        <h3>ℹ️ Informasi API</h3>
+        <p>
+          <strong>Endpoint:</strong>
+          https://api.minzzcodex.cloud/api/cek-nickname
+        </p>
+        <p><strong>Method:</strong> POST</p>
+        <p><strong>Content-Type:</strong> application/json</p>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = "https://api.minzzcodex.cloud/api/cek-nickname";
+      const resultDiv = document.getElementById("result");
+
+      async function testAPI() {
+        const ewallet = document.getElementById("testEwallet").value;
+        const userId = document.getElementById("testUserId").value;
+        const zoneId = document.getElementById("testZoneId").value;
+
+        const payload = {
+          user_id: userId,
+          zone_id: zoneId || "",
+          code: ewallet,
+        };
+
+        resultDiv.className = "result loading";
+        resultDiv.textContent =
+          "⏳ Mengirim request ke API...\n\n" +
+          "Request Data:\n" +
+          JSON.stringify(payload, null, 2);
+
+        try {
+          const startTime = Date.now();
+
+          const response = await fetch(API_URL, {
+            method: "POST",
+            mode: "cors",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const endTime = Date.now();
+          const duration = endTime - startTime;
+
+          const data = await response.json();
+
+          resultDiv.className = "result " + (response.ok ? "success" : "error");
+          resultDiv.textContent =
+            `✓ Response diterima (${duration}ms)\n\n` +
+            `Status: ${response.status} ${response.statusText}\n` +
+            `OK: ${response.ok}\n\n` +
+            `Response Headers:\n` +
+            `Content-Type: ${response.headers.get("content-type")}\n\n` +
+            `Response Body:\n` +
+            JSON.stringify(data, null, 2);
+        } catch (error) {
+          resultDiv.className = "result error";
+          resultDiv.textContent =
+            `✗ Error occurred!\n\n` +
+            `Error Type: ${error.name}\n` +
+            `Error Message: ${error.message}\n\n` +
+            `Full Error:\n${error.stack || error}`;
+        }
+      }
+
+      async function testCORS() {
+        resultDiv.className = "result loading";
+        resultDiv.textContent =
+          "🌐 Testing CORS...\n\nMengecek apakah server mendukung CORS...";
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "OPTIONS",
+          });
+
+          resultDiv.className = "result success";
+          resultDiv.textContent =
+            `✓ CORS Test Complete\n\n` +
+            `Status: ${response.status}\n` +
+            `Access-Control-Allow-Origin: ${
+              response.headers.get("Access-Control-Allow-Origin") || "Not set"
+            }\n` +
+            `Access-Control-Allow-Methods: ${
+              response.headers.get("Access-Control-Allow-Methods") || "Not set"
+            }\n` +
+            `Access-Control-Allow-Headers: ${
+              response.headers.get("Access-Control-Allow-Headers") || "Not set"
+            }`;
+        } catch (error) {
+          resultDiv.className = "result error";
+          resultDiv.textContent =
+            `✗ CORS Test Failed\n\n` +
+            `Error: ${error.message}\n\n` +
+            `Kemungkinan server tidak mengizinkan CORS atau API tidak merespons.`;
+        }
+      }
+
+      function clearResult() {
+        resultDiv.textContent = "";
+        resultDiv.className = "result";
+      }
+    </script>
+  </body>
+</html>

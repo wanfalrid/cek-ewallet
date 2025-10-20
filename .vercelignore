@@ -1,0 +1,10 @@
+node_modules
+.git
+.vscode
+*.md
+!README.md
+test-api.html
+demo.html
+TROUBLESHOOTING.md
+START.md
+FILE-GUIDE.md
